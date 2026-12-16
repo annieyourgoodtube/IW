@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>北屯 I 人小物領取登記</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<style>
+  :root{
+    --bg:#f5f1e8; --card:#fff; --ink:#123c35; --green:#00665a; --deep:#123c35;
+    --soft:#dfeae6; --gold:#ffd97a; --line:#b9c9c4; --red:#b3372f; --muted:#5d716c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    font-size:16px;line-height:1.6;-webkit-text-size-adjust:100%}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 14px 40px}
+  header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .crumb{font-size:14px;color:var(--muted)}
+  h1{margin:0;font-size:26px;letter-spacing:1px}
+  .event{font-size:20px;font-weight:700;color:var(--green);margin-top:2px}
+  .ghost{border:1.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;
+    padding:7px 14px;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer}
+  .stat{background:var(--deep);color:#fff;border-radius:22px;padding:16px 16px;margin-bottom:12px;
+    display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:4px 12px;white-space:nowrap}
+  .stat b{font-size:68px;line-height:1;color:var(--gold);font-weight:700}
+  .stat .sub{font-size:32px;line-height:1.2;opacity:.95}
+  .stat .sub.row{margin-left:12px}
+  .card{background:var(--card);border-radius:22px;padding:18px;margin-bottom:12px}
+  label{display:block;font-size:14px;font-weight:700;margin:10px 0 4px}
+  input[type=text],input[type=password],input[type=email]{width:100%;font-size:18px;padding:13px 14px;
+    border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);outline:none}
+  input:focus{border-color:var(--green)}
+  .btn{display:block;width:100%;border:0;border-radius:14px;background:var(--green);color:#fff;
+    font-size:17px;font-weight:700;padding:14px;margin-top:12px;cursor:pointer;letter-spacing:1px}
+  .btn.big{font-size:34px;padding:22px 14px;letter-spacing:4px}
+  .btn.big.q{letter-spacing:2px} .btn.big.q span{display:inline-block}
+  .btn:disabled{opacity:.5}
+  .btn.soft{background:var(--soft);color:var(--ink)}
+  .btn.danger{background:var(--red)}
+  .sec{margin:0 0 2px;font-size:20px}
+  .full{background:var(--red);color:#fff;border-radius:14px;padding:16px;text-align:center;font-size:26px;font-weight:700;letter-spacing:2px;margin-top:8px}
+  .full small{display:block;font-size:14px;font-weight:400;letter-spacing:0;margin-top:4px}
+  a.btn{text-decoration:none;text-align:center;margin-top:4px}
+  .chk{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:400;margin-top:12px}
+  .chk input{width:24px;height:24px;accent-color:var(--green);flex:none}
+  .notice p{margin:0 0 8px} .notice p:last-child{margin:0}
+  .notice .warn{color:var(--red);font-weight:700;font-size:32px;line-height:1.35}
+  .when{margin:2px 0 4px;color:var(--red);font-weight:700;font-size:18px}
+  .hint{font-size:14px;color:var(--muted);margin:8px 0 0}
+  .hide{display:none!important}
+  .msg{border-radius:14px;padding:12px 14px;margin-top:12px;font-weight:700}
+  .msg.ok{background:#dff3e6;color:#0c5a2e}
+  .msg.bad{background:#fbe3e0;color:var(--red)}
+  .msg.warn{background:#fff1cf;color:#6b4a00}
+  .msg small{display:block;font-weight:400;font-size:14px}
+  /* 票券 */
+  .ticket{text-align:center}
+  .ticket .who{font-size:20px;font-weight:700}
+  .serial{font-size:16px;color:var(--muted)} .serial b{font-size:46px;line-height:1.1;color:var(--green);margin:0 4px}
+  .qr{display:inline-block;background:#fff;padding:10px;border:2px solid var(--ink);border-radius:16px;margin:12px 0 6px}
+  .qr img{display:block;width:230px;height:230px;image-rendering:pixelated}
+  .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:22px;letter-spacing:2px;font-weight:700}
+  .badge{display:inline-block;border-radius:999px;padding:6px 18px;font-weight:700;margin-top:10px}
+  .badge.wait{background:#fff1cf;color:#6b4a00}
+  .badge.done{background:var(--deep);color:var(--gold)}
+  .ticket.used .qr{opacity:.25}
+  .link{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:14px;margin-top:14px;cursor:pointer}
+  /* 掃碼 */
+  video{width:100%;border-radius:14px;background:#000;margin-top:12px;max-height:320px;object-fit:cover}
+  details{background:var(--card);border-radius:22px;padding:16px 18px;margin-bottom:12px}
+  summary{font-weight:700;cursor:pointer}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+  th,td{text-align:left;padding:7px 4px;border-bottom:1px solid #e6ece9;vertical-align:middle}
+  td .mini{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 8px;font-size:13px;cursor:pointer;color:var(--ink)}
+  .tag{font-size:12px;border-radius:999px;padding:2px 8px;font-weight:700}
+  .tag.y{background:var(--deep);color:var(--gold)} .tag.n{background:var(--soft)}
+  /* 登入 */
+  .mask{position:fixed;inset:0;background:rgba(18,60,53,.55);display:flex;align-items:center;justify-content:center;padding:18px;z-index:10}
+  .mask .card{width:100%;max-width:380px;margin:0}
+  .okbox{text-align:center} .okt{font-size:22px;font-weight:700;color:var(--green)}
+  .okn{font-size:26px;font-weight:700;margin-top:6px} .okn b{font-size:72px;line-height:1.1;color:var(--green);margin:0 6px}
+  .okbox.alert{background:var(--red);color:#fff} .okbox.alert .okt,.okbox.alert .okn b,.okbox.alert .hint{color:#fff}
+  .okbox.alert .okt{font-size:34px}
+  .mask h2{margin:0 0 4px;font-size:20px}
+  .credit{text-align:center;font-size:14px;color:var(--muted);margin-top:18px;letter-spacing:1px}
+  footer{font-size:13px;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <div class="crumb" id="crumb"></div>
+      <h1 id="title">北屯 I 人小物領取登記</h1>
+      <div class="event">📅 12/18（五）20:00</div>
+      <div class="event">🎁 神秘提袋場：三分埔公園</div>
+    </div>
+    <button class="ghost" id="adminBtn">管理者（北屯 I 人）</button>
+  </header>
+
+  <div class="msg warn hide" id="cfgWarn">尚未設定 API_URL<small>請把 Apps Script 網頁應用程式網址貼到本檔最上方的 API_URL。</small></div>
+
+  <div class="stat">
+    <span class="sub">剩餘</span><b id="sRemain">99</b>
+    <span class="sub">/ <span id="sTotal">99</span></span>
+    <span class="sub row">已登記 <span id="sIssued">0</span><span id="redWrap" class="hide">・已領取 <span id="sRedeemed">0</span></span></span>
+  </div>
+
+  <!-- ===== 一般人員 ===== -->
+  <section id="userView">
+    <div class="card notice">
+      <p>活動當天請登入此連結<br>用「查詢我的序號（產生票券）」產生 QR Code，</p>
+      <p>並於現場出示供領取小物使用</p>
+      <p><b>將於 12/18 19:00 後產生 QR Code 票券（核銷至 20:30 止）</b></p>
+      <p class="warn">不提供截圖領取</p>
+      <p class="warn">如果沒追蹤，將自動取消領取資格，不另通知</p>
+      <p>請提前開啟 QR Code 畫面，以加快領取速度，感謝大家配合。</p>
+    </div>
+    <div class="card" id="claimCard">
+      <h2 class="sec" id="claimTitle">登記步驟</h2>
+      <div class="full hide" id="fullBox">登記額滿<small>名額已全數登記完畢，不再開放登記。</small></div>
+      <div id="claimForm">
+      <label for="acc">1. Threads 帳號</label>
+      <input type="text" id="acc" placeholder="@你的 Threads 帳號" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="80">
+      <label for="em">2. Email</label>
+      <input type="email" id="em" placeholder="name@example.com" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="100">
+      <label>3. 追蹤 kaoruhsu23（北屯 I 人）</label>
+      <a class="btn soft follow" href="https://www.threads.com/@kaoruhsu23" target="_blank" rel="noopener">前往 Threads 追蹤 @kaoruhsu23</a>
+      <label class="chk"><input type="checkbox" id="fol"> 我已追蹤 @kaoruhsu23</label>
+      <button class="btn big" id="claimBtn">登記資格</button>
+      <p class="hint">每個 Threads 帳號、每個 Email 限領一份，不需填姓名。<br>登記後只會取得序號；<br>QR Code 於活動當天用「查詢我的序號（產生票券）」產生。<br>Email 僅供本次活動核對身分。</p>
+      </div>
+      <div id="claimMsg"></div>
+    </div>
+
+    <div class="card ticket hide" id="ticketCard">
+      <div class="serial">序號 <b id="tNo"></b> <span>/ <span id="tTotal">99</span></span></div>
+      <div class="who" id="tWho"></div>
+      <div class="qr" id="tQrBox"><img id="tQr" alt="票券 QR Code"></div>
+      <div class="code" id="tCode"></div>
+      <div><span class="badge wait" id="tBadge">待核銷</span></div>
+      <p class="hint" id="tHint">領取時請出示此序號 QR Code 給管理者掃碼核銷。</p>
+      <button class="link" id="switchBtn">不是我？改用其他帳號</button>
+    </div>
+
+    <div class="card" id="qCard">
+      <h2 class="sec">查詢我的序號（產生票券）</h2>
+      <p class="when">將於 12/18 19:00 後產生 QR Code 票券<br>在這之前只能查詢序號</p>
+      <label for="qAcc">Threads 帳號</label>
+      <input type="text" id="qAcc" placeholder="@登記時的 Threads 帳號" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="80">
+      <button class="btn big q" id="qBtn">查詢序號<span>（產生票券）</span></button>
+      <p class="hint">輸入登記時的 Threads 帳號即可查詢序號。QR Code 不存在手機裡，重開頁面需再查詢一次。</p>
+      <div id="qMsg"></div>
+    </div>
+  </section>
+
+  <!-- ===== 管理者 ===== -->
+  <section id="adminView" class="hide">
+    <div class="card">
+      <button class="btn" id="camBtn">開啟後鏡頭掃碼</button>
+      <video id="video" class="hide" playsinline muted></video>
+      <p class="hint">請完整拍入票券上的 QR Code，保持正面、避免反光。掃到後會跳出視窗，按「領取確認」才核銷。僅能掃碼，不提供手動輸入票碼。</p>
+      <div id="scanMsg"></div>
+    </div>
+
+    <details id="listBox" open>
+      <summary>未領取名單（<span id="nPending">0</span>）</summary>
+      <button class="btn soft" id="reloadBtn">重新整理名單</button>
+      <div id="pendWrap"></div>
+    </details>
+
+    <details id="doneBox">
+      <summary>已領取名單與更正（<span id="nDone">0</span>）</summary>
+      <div id="listWrap"></div>
+    </details>
+
+    <details>
+      <summary>清除資料</summary>
+      <p class="hint">刪除所有已發票券與核銷紀錄，所有人手上的票券會立即失效。僅供測試後或活動結束使用。</p>
+      <button class="btn danger" id="resetBtn">清除全部資料</button>
+    </details>
+  </section>
+
+  <footer id="foot">登記只取得序號。活動當天用「查詢我的序號（產生票券）」輸入相同 Threads 帳號，才會產生 QR Code；不提供截圖領取。</footer>
+  <div class="credit">系統製作　北屯 I 人阿姨</div>
+</div>
+
+<!-- 登入 -->
+<div class="mask hide" id="loginMask">
+  <div class="card">
+    <h2>管理者登入</h2>
+    <label for="pw">管理者密碼</label>
+    <input type="password" id="pw" inputmode="numeric" autocomplete="off">
+    <div id="loginMsg"></div>
+    <button class="btn" id="loginBtn">登入</button>
+    <button class="btn soft" id="loginCancel">取消</button>
+  </div>
+</div>
+
+<!-- 登記成功 -->
+<div class="mask hide" id="okMask">
+  <div class="card okbox">
+    <div class="okt" id="okTitle">登記成功</div>
+    <div class="okn">您登記第 <b id="okNo"></b> 位</div>
+    <p class="hint">將於 12/18 19:00 後產生 QR Code 票券，屆時請用「查詢我的序號（產生票券）」產生。</p>
+    <button class="btn" id="okBtn">我知道了</button>
+  </div>
+</div>
+
+<!-- 掃碼結果：領取確認／重複警示 -->
+<div class="mask hide" id="scanMask">
+  <div class="card okbox" id="scanBox">
+    <div class="okt" id="scanTitle"></div>
+    <div class="okn" id="scanWho"></div>
+    <p class="hint" id="scanNote"></p>
+    <button class="btn big" id="scanOk">領取確認</button>
+    <button class="btn soft" id="scanCancel">取消</button>
+  </div>
+</div>
+
+<canvas id="cv" class="hide"></canvas>
+
+<script>
+/* ====== 設定：貼上 Apps Script 網頁應用程式網址 ====== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbw21Ck2GhyV6fJp0qVN6SZrmAIgUHW341wvSKslLRNxR3oL4P0TL6W36GfN28yqagR1/exec';
+/* =================================================== */
+
+const $ = id => document.getElementById(id);
+const LS_KEY = 'gift_ticket_v1', SS_KEY = 'gift_admin_pw';
+let adminPw = sessionStorage.getItem(SS_KEY) || '';
+let myTicket = null, pollTimer = null;
+
+async function api(action, data) {
+  if (!API_URL) return { ok: false, msg: '尚未設定 API_URL' };
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({ action }, data || {}))
+    });
+    return await res.json();
+  } catch (e) {
+    return { ok: false, msg: '連線失敗，請檢查網路後再試' };
+  }
+}
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const normAcc = s => String(s || '').replace(/\s/g, '').replace(/^.*@/, '').replace(/[\/?#].*$/, '').toLowerCase();
+const fmtCode = c => String(c).replace(/(\d{4})(?=\d)/g, '$1 ');
+const msg = (el, type, html) => { el.innerHTML = html ? `<div class="msg ${type}">${html}</div>` : ''; };
+
+function showStats(s) {
+  if (!s) return;
+  $('sRemain').textContent = s.remaining;
+  $('sTotal').textContent = s.total;
+  $('tTotal').textContent = s.total;
+  const full = Number(s.remaining) <= 0;
+  $('fullBox').classList.toggle('hide', !full);
+  $('claimTitle').classList.toggle('hide', full);
+  $('claimForm').classList.toggle('hide', full);
+  $('sIssued').textContent = s.issued;
+  $('sRedeemed').textContent = s.redeemed;
+}
+
+/* ---------- 一般人員 ---------- */
+function loadLocal() {
+  try { myTicket = JSON.parse(localStorage.getItem(LS_KEY)); } catch (e) { myTicket = null; }
+}
+function saveLocal() {
+  try {
+    // QR Code 票碼不存手機，每次都要反查才產生
+    if (myTicket) localStorage.setItem(LS_KEY, JSON.stringify(Object.assign({}, myTicket, { code: undefined })));
+    else localStorage.removeItem(LS_KEY);
+  } catch (e) {}
+}
+
+function renderTicket() {
+  const has = !!myTicket, hasQr = !!(has && myTicket.code);
+  $('claimCard').classList.toggle('hide', has);
+  $('ticketCard').classList.toggle('hide', !has);
+  $('qCard').classList.toggle('hide', hasQr);
+  if (!has) return;
+  $('tQrBox').classList.toggle('hide', !hasQr);
+  $('tCode').classList.toggle('hide', !hasQr);
+  if (hasQr) {
+    const qr = qrcode(0, 'M');
+    qr.addData(myTicket.code);
+    qr.make();
+    $('tQr').src = qr.createDataURL(8, 0);
+    $('tCode').textContent = fmtCode(myTicket.code);
+  } else {
+    $('tQr').removeAttribute('src');
+    if (!$('qAcc').value) $('qAcc').value = '@' + myTicket.account;
+  }
+  $('tNo').textContent = myTicket.no;
+  $('tWho').textContent = `@${myTicket.account}`;
+  const used = myTicket.status === '已領';
+  $('ticketCard').classList.toggle('used', used);
+  $('tBadge').className = 'badge ' + (used ? 'done' : 'wait');
+  $('tBadge').textContent = used ? '✓ 已領取' : (hasQr ? '待核銷' : '✓ 已登記資格');
+  $('tHint').textContent = used
+    ? `已於 ${myTicket.redeemedAt} 領取完成。`
+    : hasQr
+      ? '請出示此即時畫面給管理者掃碼核銷，不接受截圖。'
+      : '將於 12/18 19:00 後產生 QR Code 票券。屆時請在現場用下方「查詢我的序號（產生票券）」輸入 Threads 帳號，才會產生 QR Code。不提供截圖領取。';
+}
+
+async function claim() {
+  const account = normAcc($('acc').value), email = $('em').value.trim().toLowerCase();
+  if (!account || !email) return msg($('claimMsg'), 'bad', '請填寫 Threads 帳號與 Email');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return msg($('claimMsg'), 'bad', 'Email 格式不正確');
+  if (!$('fol').checked) return msg($('claimMsg'), 'bad', '請先追蹤 @kaoruhsu23 並勾選「我已追蹤」');
+  if (!/^[a-z0-9._]{1,30}$/.test(account)) return msg($('claimMsg'), 'bad', 'Threads 帳號格式不正確（僅限英文、數字、. 和 _）');
+  $('claimBtn').disabled = true;
+  msg($('claimMsg'), 'warn', '處理中…');
+  const r = await api('claim', { account, email });
+  $('claimBtn').disabled = false;
+  showStats(r.stats);
+  if (!r.ok) return msg($('claimMsg'), r.soldOut ? '' : 'bad', r.soldOut ? '' : esc(r.msg));
+  msg($('claimMsg'), '', '');
+  myTicket = r.ticket;
+  saveLocal();
+  renderTicket();
+  $('okTitle').textContent = r.existed ? '您已登記過' : '登記成功';
+  $('okNo').textContent = myTicket.no;
+  $('okMask').classList.remove('hide');
+}
+
+async function refreshMine() {
+  if (!myTicket || !myTicket.code || document.hidden) return;
+  const r = await api('ticket', { code: myTicket.code, account: myTicket.account });
+  showStats(r.stats);
+  if (r.ok) { myTicket = r.ticket; saveLocal(); renderTicket(); }
+  else if (r.gone) { myTicket = null; saveLocal(); renderTicket(); stopPoll();
+    msg($('claimMsg'), 'warn', '原票券已失效，請重新登記。'); }
+  if (myTicket && myTicket.status === '已領') stopPoll();
+}
+function startPoll() { stopPoll(); if (!myTicket || !myTicket.code) return; pollTimer = setInterval(refreshMine, 6000); }
+function stopPoll() { clearInterval(pollTimer); pollTimer = null; }
+
+async function lookup() {
+  const account = normAcc($('qAcc').value);
+  if (!account) return msg($('qMsg'), 'bad', '請輸入 Threads 帳號');
+  $('qBtn').disabled = true;
+  msg($('qMsg'), 'warn', '查詢中…');
+  const r = await api('lookup', { account });
+  $('qBtn').disabled = false;
+  showStats(r.stats);
+  if (!r.ok) return msg($('qMsg'), 'bad', esc(r.msg));
+  myTicket = r.ticket;
+  if (!myTicket.code) {
+    saveLocal(); renderTicket();
+    return msg($('qMsg'), 'ok', `已登記，你的序號是 ${esc(myTicket.no)} 號<small>將於 12/18 19:00 後產生 QR Code 票券，屆時請再查詢一次。</small>`);
+  }
+  msg($('qMsg'), '', '');
+  $('qAcc').value = '';
+  saveLocal();
+  renderTicket();
+  if (myTicket.status !== '已領') startPoll();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ---------- 管理者 ---------- */
+function setMode(isAdmin) {
+  $('userView').classList.toggle('hide', isAdmin);
+  $('adminView').classList.toggle('hide', !isAdmin);
+  $('foot').classList.toggle('hide', isAdmin);
+  $('title').textContent = isAdmin ? '北屯 I 人小物核銷' : '北屯 I 人小物領取登記';
+  $('redWrap').classList.toggle('hide', !isAdmin);
+  $('crumb').textContent = isAdmin ? '管理者（北屯 I 人）' : '';
+  $('adminBtn').textContent = isAdmin ? '登出' : '管理者（北屯 I 人）';
+  if (isAdmin) { stopPoll(); loadList(); if (!stream) startCam(); }
+  else { stopCam(); if (myTicket && myTicket.status !== '已領') startPoll(); }
+}
+
+function logout(silent) {
+  adminPw = '';
+  sessionStorage.removeItem(SS_KEY);
+  setMode(false);
+  if (!silent) refreshStats();
+}
+
+async function login() {
+  const pw = $('pw').value;
+  if (!pw) return;
+  $('loginBtn').disabled = true;
+  const r = await api('login', { pw });
+  $('loginBtn').disabled = false;
+  if (!r.ok) return msg($('loginMsg'), 'bad', esc(r.msg));
+  adminPw = pw;
+  sessionStorage.setItem(SS_KEY, pw);
+  $('pw').value = '';
+  msg($('loginMsg'), '', '');
+  $('loginMask').classList.add('hide');
+  setMode(true);
+}
+
+function authFail(r) {
+  if (r && r.auth === false) { logout(true); $('loginMask').classList.remove('hide'); return true; }
+  return false;
+}
+
+let busy = false, lastCode = '', lastAt = 0, pending = null;
+
+function scanDialog(kind, title, who, note) {   // kind: confirm | alert
+  $('scanBox').classList.toggle('alert', kind === 'alert');
+  $('scanTitle').textContent = title;
+  $('scanWho').innerHTML = who;
+  $('scanNote').textContent = note || '';
+  $('scanOk').classList.toggle('hide', kind !== 'confirm');
+  $('scanCancel').textContent = kind === 'confirm' ? '取消' : '關閉';
+  $('scanMask').classList.remove('hide');
+}
+function closeScanDialog() {
+  $('scanMask').classList.add('hide');
+  pending = null;
+  lastAt = Date.now();   // 關閉後 4 秒內同一張不再觸發
+}
+function dupAlert(t) {
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 200]);
+  scanDialog('alert', '⚠ 重複領取', `@${esc(t.account)}<br>第 <b>${esc(t.no)}</b> 號`,
+    `此 QR Code 已於 ${t.redeemedAt} 領取，不能重複刷取。`);
+  msg($('scanMsg'), 'bad', `✗ 重複領取：@${esc(t.account)}<small>第 ${esc(t.no)} 號・領取時間 ${esc(t.redeemedAt)}</small>`);
+}
+
+/* 第一步：掃到 QR Code → 查票，跳出領取確認或重複警示（此時尚未核銷） */
+async function scanned(raw) {
+  const code = String(raw).replace(/\D/g, '');
+  if (code.length !== 12 || busy || pending) return;
+  busy = true;
+  msg($('scanMsg'), 'warn', '查詢中…');
+  const r = await api('list', { pw: adminPw });
+  busy = false;
+  if (authFail(r)) return;
+  showStats(r.stats);
+  if (!r.ok) return msg($('scanMsg'), 'bad', '✗ ' + esc(r.msg));
+  renderList(r.tickets);
+  msg($('scanMsg'), '', '');
+  const t = r.tickets.filter(x => x.code === code)[0];
+  if (!t) {
+    if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
+    return scanDialog('alert', '✗ 查無此票', '', '這不是本場的 QR Code。');
+  }
+  if (t.status === '已領') return dupAlert(t);
+  if (r.stats && r.stats.qrOpen === false) {
+    return scanDialog('alert', '非核銷時段', `@${esc(t.account)}<br>第 <b>${esc(t.no)}</b> 號`,
+      `QR Code 僅供 ${r.stats.qrWindow || '活動時段'} 核銷。`);
+  }
+  pending = t;
+  if (navigator.vibrate) navigator.vibrate(60);
+  scanDialog('confirm', '尚未領取', `@${esc(t.account)}<br>第 <b>${esc(t.no)}</b> 號`, '確認本人與追蹤後，按「領取確認」核銷。');
+}
+
+/* 第二步：管理者按「領取確認」才真正核銷 */
+async function confirmRedeem() {
+  if (!pending || busy) return;
+  const t = pending;
+  busy = true;
+  $('scanOk').disabled = true;
+  const r = await api('redeem', { pw: adminPw, code: t.code });
+  busy = false;
+  $('scanOk').disabled = false;
+  if (authFail(r)) { closeScanDialog(); return; }
+  showStats(r.stats);
+  if (r.ok) {
+    closeScanDialog();
+    if (navigator.vibrate) navigator.vibrate(120);
+    msg($('scanMsg'), 'ok', `✓ 已領取：@${esc(r.ticket.account)}<small>第 ${esc(r.ticket.no)} 號</small>`);
+  } else if (r.dup) {
+    pending = null;
+    dupAlert(r.ticket);
+  } else {
+    pending = null;
+    scanDialog('alert', '✗ 核銷失敗', '', r.msg || '');
+  }
+  loadList();
+}
+
+/* 掃碼 */
+let stream = null, raf = 0;
+async function startCam() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+  } catch (e) {
+    return msg($('scanMsg'), 'bad', '無法開啟鏡頭<small>請允許相機權限，並確認網址為 https。</small>');
+  }
+  const v = $('video');
+  v.srcObject = stream;
+  v.classList.remove('hide');
+  await v.play();
+  $('camBtn').textContent = '關閉鏡頭';
+  tick();
+}
+function stopCam() {
+  cancelAnimationFrame(raf);
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null;
+  $('video').classList.add('hide');
+  $('camBtn').textContent = '開啟後鏡頭掃碼';
+}
+function tick() {
+  if (!stream) return;
+  const v = $('video'), cv = $('cv');
+  if (v.readyState >= 2 && v.videoWidth && !busy && !pending && $('scanMask').classList.contains('hide')) {
+    const scale = Math.min(1, 640 / v.videoWidth);
+    cv.width = Math.round(v.videoWidth * scale);
+    cv.height = Math.round(v.videoHeight * scale);
+    const ctx = cv.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(v, 0, 0, cv.width, cv.height);
+    const img = ctx.getImageData(0, 0, cv.width, cv.height);
+    const hit = jsQR(img.data, cv.width, cv.height, { inversionAttempts: 'dontInvert' });
+    if (hit && hit.data) {
+      const code = hit.data.replace(/\D/g, '');
+      const now = Date.now();
+      if (code.length === 12 && !(code === lastCode && now - lastAt < 4000)) {
+        lastCode = code; lastAt = now;
+        scanned(code);
+      }
+    }
+  }
+  raf = requestAnimationFrame(tick);
+}
+
+/* 名單 */
+function renderList(list) {
+  const pend = list.filter(t => t.status !== '已領'), done = list.filter(t => t.status === '已領');
+  $('nPending').textContent = pend.length;
+  $('nDone').textContent = done.length;
+  $('pendWrap').innerHTML = pend.length
+    ? `<table><thead><tr><th>#</th><th>Threads 帳號</th><th>登記時間</th></tr></thead><tbody>${pend.map(t => `
+    <tr><td>${esc(t.no)}</td><td><b>@${esc(t.account)}</b></td><td>${esc(t.issuedAt)}</td></tr>`).join('')}</tbody></table>`
+    : '<p class="hint">沒有未領取的人。</p>';
+  $('listWrap').innerHTML = done.length
+    ? `<table><thead><tr><th>#</th><th>Threads 帳號</th><th>領取時間</th><th></th></tr></thead><tbody>${done.slice().reverse().map(t => `
+    <tr><td>${esc(t.no)}</td><td><b>@${esc(t.account)}</b></td><td>${esc(t.redeemedAt)}</td>
+      <td><button class="mini" data-undo="${esc(t.code)}">取消核銷</button></td></tr>`).join('')}</tbody></table>`
+    : '<p class="hint">還沒有人領取。</p>';
+}
+async function loadList() {
+  const r = await api('list', { pw: adminPw });
+  if (authFail(r)) return;
+  showStats(r.stats);
+  if (r.ok) renderList(r.tickets);
+}
+
+async function refreshStats() {
+  const r = await api('status');
+  showStats(r.stats);
+}
+
+/* ---------- 事件 ---------- */
+$('claimBtn').onclick = claim;
+$('em').addEventListener('keydown', e => { if (e.key === 'Enter') claim(); });
+$('qBtn').onclick = lookup;
+$('qAcc').addEventListener('keydown', e => { if (e.key === 'Enter') lookup(); });
+$('switchBtn').onclick = () => {
+  if (!confirm('要在這支手機改用其他帳號嗎？原票券仍保留，可用原 Threads 帳號與 Email 取回。')) return;
+  myTicket = null; saveLocal(); stopPoll(); renderTicket();
+};
+$('adminBtn').onclick = () => {
+  if (adminPw) logout();
+  else { $('loginMask').classList.remove('hide'); $('pw').focus(); }
+};
+$('okBtn').onclick = () => $('okMask').classList.add('hide');
+$('loginBtn').onclick = login;
+$('pw').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+$('loginCancel').onclick = () => { $('loginMask').classList.add('hide'); msg($('loginMsg'), '', ''); };
+$('camBtn').onclick = () => (stream ? stopCam() : startCam());
+$('reloadBtn').onclick = loadList;
+$('listBox').addEventListener('toggle', () => { if ($('listBox').open && adminPw) loadList(); });
+$('doneBox').addEventListener('toggle', () => { if ($('doneBox').open && adminPw) loadList(); });
+$('scanOk').onclick = confirmRedeem;
+$('scanCancel').onclick = closeScanDialog;
+$('listWrap').addEventListener('click', async e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.undo) {
+    if (!confirm('確定取消這筆核銷？')) return;
+    const r = await api('undo', { pw: adminPw, code: b.dataset.undo });
+    if (authFail(r)) return;
+    showStats(r.stats);
+    if (r.ok) renderList(r.tickets);
+  }
+});
+$('resetBtn').onclick = async () => {
+  if (!confirm('確定清除全部資料？所有票券將失效，無法復原。')) return;
+  if (prompt('請輸入「清除」以確認') !== '清除') return;
+  const r = await api('reset', { pw: adminPw });
+  if (authFail(r)) return;
+  showStats(r.stats);
+  if (r.ok) { renderList([]); msg($('scanMsg'), 'ok', '已清除全部資料'); }
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !adminPw) refreshMine(); });
+
+/* 即時更新：每 3 秒同步剩餘名額（分頁在背景時暫停；已登記的人改為每 15 秒，減輕後端負擔） */
+let tickN = 0;
+setInterval(() => {
+  tickN++;
+  if (document.hidden || !API_URL) return;
+  if (adminPw) { if (!busy && !pending && $('scanMask').classList.contains('hide')) loadList(); }
+  else if (myTicket && myTicket.code && pollTimer) return;
+  else if (!myTicket || tickN % 5 === 0) refreshStats();
+}, 3000);
+
+/* ---------- 啟動 ---------- */
+(async function init() {
+  if (!API_URL) $('cfgWarn').classList.remove('hide');
+  loadLocal();
+  renderTicket();
+  if (adminPw) {
+    const r = await api('login', { pw: adminPw });
+    if (r.ok) return setMode(true);
+    adminPw = ''; sessionStorage.removeItem(SS_KEY);
+  }
+  if (myTicket) { delete myTicket.code; renderTicket(); refreshStats(); }
+  else refreshStats();
+})();
+</script>
+</body>
+</html>
