@@ -48,6 +48,8 @@
   .notice p{margin:0 0 8px} .notice p:last-child{margin:0}
   .notice .warn{color:var(--red);font-weight:700;font-size:32px;line-height:1.35}
   .when{margin:2px 0 4px;color:var(--red);font-weight:700;font-size:18px}
+  .notes{margin:12px 0 0;padding-left:20px;font-size:14px;color:var(--muted)} .notes li{margin:2px 0}
+  .chk a{color:var(--green);font-weight:700}
   .hint{font-size:14px;color:var(--muted);margin:8px 0 0}
   .hide{display:none!important}
   .msg{border-radius:14px;padding:12px 14px;margin-top:12px;font-weight:700}
@@ -112,26 +114,26 @@
   <!-- ===== 一般人員 ===== -->
   <section id="userView">
     <div class="card notice">
-      <p>活動當天請登入此連結<br>用「查詢我的序號（產生票券）」產生 QR Code，</p>
-      <p>並於現場出示供領取小物使用</p>
-      <p><b>將於 12/18 19:00 後產生 QR Code 票券<br>在這之前只能查詢序號</b></p>
+      <p>活動當天請開啟此連結，於「查詢與領取」產生 QR Code，現場出示領取小物。</p>
       <p class="warn">不提供截圖領取</p>
       <p class="warn">如果沒追蹤，將自動取消領取資格，不另通知</p>
       <p>請提前開啟 QR Code 畫面，以加快領取速度，感謝大家配合。</p>
     </div>
     <div class="card" id="claimCard">
-      <h2 class="sec" id="claimTitle">登記步驟</h2>
+      <h2 class="sec" id="claimTitle">登記</h2>
       <div class="full hide" id="fullBox">登記額滿<small>名額已全數登記完畢，不再開放登記。</small></div>
       <div id="claimForm">
-      <label for="acc">1. Threads 帳號</label>
+      <label for="acc">Threads 帳號</label>
       <input type="text" id="acc" placeholder="@你的 Threads 帳號" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="80">
-      <label for="em">2. Email</label>
+      <label for="em">Email</label>
       <input type="email" id="em" placeholder="name@example.com" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="100">
-      <label>3. 追蹤 kaoruhsu23（北屯 I 人）</label>
-      <a class="btn soft follow" href="https://www.threads.com/@kaoruhsu23" target="_blank" rel="noopener">前往 Threads 追蹤 @kaoruhsu23</a>
-      <label class="chk"><input type="checkbox" id="fol"> 我已追蹤 @kaoruhsu23</label>
-      <button class="btn big" id="claimBtn">登記資格</button>
-      <p class="hint">每個 Threads 帳號、每個 Email 限領一份，不需填姓名。<br>登記後只會取得序號；<br>QR Code 於活動當天用「查詢我的序號（產生票券）」產生。<br>Email 僅供本次活動核對身分。</p>
+      <label class="chk"><input type="checkbox" id="fol"> <span>我已追蹤 <a href="https://www.threads.com/@kaoruhsu23" target="_blank" rel="noopener">@kaoruhsu23</a></span></label>
+      <button class="btn big" id="claimBtn">立即登記</button>
+      <ul class="notes">
+        <li>每個 Threads 帳號及 Email 限登記一次。</li>
+        <li>登記成功後即可取得序號。</li>
+        <li>Email 僅供本次活動核對使用。</li>
+      </ul>
       </div>
       <div id="claimMsg"></div>
     </div>
@@ -147,12 +149,12 @@
     </div>
 
     <div class="card" id="qCard">
-      <h2 class="sec">查詢我的序號（產生票券）</h2>
-      <p class="when">將於 12/18 19:00 後產生 QR Code 票券<br>在這之前只能查詢序號</p>
+      <h2 class="sec">查詢與領取</h2>
+      <p class="when">12/18 19:00 起開放產生 QR Code</p>
+      <p class="hint" style="margin-top:0">開放前僅供查詢序號。</p>
       <label for="qAcc">Threads 帳號</label>
-      <input type="text" id="qAcc" placeholder="@登記時的 Threads 帳號" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="80">
-      <button class="btn big q" id="qBtn">查詢序號<span>（產生票券）</span></button>
-      <p class="hint">輸入登記時的 Threads 帳號即可查詢序號。QR Code 不存在手機裡，重開頁面需再查詢一次。</p>
+      <input type="text" id="qAcc" placeholder="請輸入登記時的 Threads 帳號" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="80">
+      <button class="btn big" id="qBtn">查詢領取憑證</button>
       <div id="qMsg"></div>
     </div>
   </section>
@@ -184,7 +186,7 @@
     </details>
   </section>
 
-  <footer id="foot">登記只取得序號。活動當天用「查詢我的序號（產生票券）」輸入相同 Threads 帳號，才會產生 QR Code；不提供截圖領取。</footer>
+  <footer id="foot"></footer>
   <div class="credit">系統製作　北屯 I 人阿姨</div>
 </div>
 
@@ -205,7 +207,7 @@
   <div class="card okbox">
     <div class="okt" id="okTitle">登記成功</div>
     <div class="okn">您登記第 <b id="okNo"></b> 位</div>
-    <p class="hint">將於 12/18 19:00 後產生 QR Code 票券，屆時請用「查詢我的序號（產生票券）」產生。</p>
+    <p class="hint">12/18 19:00 起，請到「查詢與領取」產生 QR Code。</p>
     <button class="btn" id="okBtn">我知道了</button>
   </div>
 </div>
@@ -306,7 +308,7 @@ function renderTicket() {
     ? `已於 ${myTicket.redeemedAt} 領取完成。`
     : hasQr
       ? '請出示此即時畫面給管理者掃碼核銷，不接受截圖。'
-      : '將於 12/18 19:00 後產生 QR Code 票券。屆時請在現場用下方「查詢我的序號（產生票券）」輸入 Threads 帳號，才會產生 QR Code。不提供截圖領取。';
+      : '12/18 19:00 起，請在下方「查詢與領取」產生 QR Code。';
 }
 
 async function claim() {
@@ -354,7 +356,7 @@ async function lookup() {
   myTicket = r.ticket;
   if (!myTicket.code) {
     saveLocal(); renderTicket();
-    return msg($('qMsg'), 'ok', `已登記，你的序號是 ${esc(myTicket.no)} 號<small>將於 12/18 19:00 後產生 QR Code 票券，屆時請再查詢一次。</small>`);
+    return msg($('qMsg'), 'ok', `已登記，你的序號是 ${esc(myTicket.no)} 號<small>12/18 19:00 起再查詢一次，即可產生 QR Code。</small>`);
   }
   msg($('qMsg'), '', '');
   $('qAcc').value = '';
@@ -558,7 +560,7 @@ $('em').addEventListener('keydown', e => { if (e.key === 'Enter') claim(); });
 $('qBtn').onclick = lookup;
 $('qAcc').addEventListener('keydown', e => { if (e.key === 'Enter') lookup(); });
 $('switchBtn').onclick = () => {
-  if (!confirm('要在這支手機改用其他帳號嗎？原票券仍保留，可用原 Threads 帳號與 Email 取回。')) return;
+  if (!confirm('要在這支手機改用其他帳號嗎？原登記仍保留，可用原 Threads 帳號查詢。')) return;
   myTicket = null; saveLocal(); stopPoll(); renderTicket();
 };
 $('adminBtn').onclick = () => {
