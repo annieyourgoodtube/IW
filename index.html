@@ -46,6 +46,7 @@
   .chk{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:400;margin-top:12px}
   .chk input{width:24px;height:24px;accent-color:var(--green);flex:none}
   .notice p{margin:0 0 8px} .notice p:last-child{margin:0}
+  .notice .nt{font-size:18px}
   .notice .warn{color:var(--red);font-weight:700;font-size:32px;line-height:1.35}
   .when{margin:2px 0 4px;color:var(--red);font-weight:700;font-size:18px}
   .notes{margin:12px 0 0;padding-left:20px;font-size:14px;color:var(--muted)} .notes li{margin:2px 0}
@@ -86,21 +87,53 @@
   .okbox.alert{background:var(--red);color:#fff} .okbox.alert .okt,.okbox.alert .okn b,.okbox.alert .hint{color:#fff}
   .okbox.alert .okt{font-size:34px}
   .mask h2{margin:0 0 4px;font-size:20px}
-  .credit{text-align:center;font-size:14px;color:var(--muted);margin-top:18px;letter-spacing:1px}
+  .credit{text-align:center;font-size:13px;line-height:1.8;color:var(--muted);margin-top:18px}
+  .credit a{color:var(--green);font-weight:700;text-decoration:none}
+  .how{background:var(--card);border-radius:22px;padding:16px 18px;font-size:15px;color:var(--ink)}
+  .how b{font-size:17px} .how p{margin:6px 0 0} .how .no{color:var(--red);font-weight:700}
   footer{font-size:13px;color:var(--muted);margin-top:6px}
+
+  /* ===== 手機版面 ===== */
+  html{-webkit-text-size-adjust:100%}
+  body{overflow-x:hidden}
+  .wrap{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));padding-bottom:max(40px,env(safe-area-inset-bottom))}
+  h1{font-size:clamp(20px,6vw,26px);line-height:1.3}
+  .event{font-size:clamp(16px,4.8vw,20px)}
+  .ghost{font-size:12px;padding:6px 10px;flex:none}
+  .stat{padding:12px 10px;gap:2px 8px}
+  .stat b{font-size:clamp(40px,12vw,68px)}
+  .stat .sub{font-size:clamp(17px,5.2vw,32px)}
+  .stat .sub.row{margin-left:6px}
+  .notice .warn{font-size:clamp(20px,6vw,32px)}
+  .btn.big{font-size:clamp(24px,7.5vw,34px);padding:18px 10px;letter-spacing:2px}
+  .okn b{font-size:clamp(52px,17vw,72px)}
+  .who,.code,td,.msg,.how p{overflow-wrap:anywhere}
+  .code{font-size:clamp(17px,5.4vw,22px)}
+  .qr img{width:min(230px,62vw);height:min(230px,62vw)}
+  table{font-size:13px} th,td{padding:6px 3px}
+  .mask{padding:14px} .mask .card{max-height:92vh;overflow:auto}
+  @media (max-width:380px){
+    .card,details{padding:14px;border-radius:18px}
+    .wrap{padding-top:10px}
+  }
+  header{display:block}
+  .toprow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+  .toprow .ghost{margin-left:auto}
+  h1,.event{white-space:nowrap}
+  .event{font-size:clamp(15px,5vw,20px)}
 </style>
 </head>
 <body>
 <div class="wrap">
 
   <header>
-    <div>
+    <div class="toprow">
       <div class="crumb" id="crumb"></div>
-      <h1 id="title">北屯 I 人小物領取登記</h1>
-      <div class="event">📅 12/18（五）20:00</div>
-      <div class="event">🎁 神秘提袋場：三分埔公園</div>
+      <button class="ghost" id="adminBtn">管理者（北屯 I 人）</button>
     </div>
-    <button class="ghost" id="adminBtn">管理者（北屯 I 人）</button>
+    <h1 id="title">北屯 I 人小物領取登記</h1>
+    <div class="event">📅 12/18（五）20:00</div>
+    <div class="event">🎁 神秘提袋場：三分埔公園</div>
   </header>
 
   <div class="msg warn hide" id="cfgWarn">尚未設定 API_URL<small>請把 Apps Script 網頁應用程式網址貼到本檔最上方的 API_URL。</small></div>
@@ -114,10 +147,11 @@
   <!-- ===== 一般人員 ===== -->
   <section id="userView">
     <div class="card notice">
-      <p>活動當天請開啟此連結，於「查詢與領取」產生 QR Code，現場出示領取小物。</p>
-      <p class="warn">不提供截圖領取</p>
-      <p class="warn">如果沒追蹤，將自動取消領取資格，不另通知</p>
-      <p>請提前開啟 QR Code 畫面，以加快領取速度，感謝大家配合。</p>
+      <p><b class="nt">📱 【活動當天領取須知】</b></p>
+      <p class="warn">⚠️ 不接受截圖領取。</p>
+      <p class="warn">⚠️ 未追蹤 Threads @kaoruhsu23 者，將自動取消領取資格，不另行通知。</p>
+      <p>排隊時請提前點選「查詢與領取」，輸入登記時的 Threads 帳號，並開啟出示 QR Code 畫面，以加快現場核銷及領取速度。</p>
+      <p>感謝大家的配合！💕</p>
     </div>
     <div class="card" id="claimCard">
       <h2 class="sec" id="claimTitle">登記</h2>
@@ -186,8 +220,21 @@
     </details>
   </section>
 
-  <footer id="foot"></footer>
-  <div class="credit">系統製作　北屯 I 人阿姨</div>
+  <footer id="foot">
+    <div class="how">
+      <b>📱 【登記及領取方式】</b>
+      <p>① 登記成功後僅會取得序號。</p>
+      <p>② 12/18 當天 19:00 後，請點選「查詢領取憑證」，輸入登記時相同的 Threads 帳號，即可產生 QR Code。</p>
+      <p>③ 現場請出示即時產生的 QR Code，供掃描核銷。</p>
+      <p class="no">⚠️ 恕不接受截圖領取，請務必攜帶本人手機！</p>
+    </div>
+  </footer>
+  <div class="credit">
+    系統設計與開發｜北屯 I 人阿姨<br>
+    Threads｜<a href="https://www.threads.net/@kaoruhsu23" target="_blank" rel="noopener">@kaoruhsu23</a><br>
+    © 2026 AnnieHsu™ All Rights Reserved.<br>
+    版權所有，未經授權禁止重製或轉載。
+  </div>
 </div>
 
 <!-- 登入 -->
